@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Listo Shop Widget</title>
+    <style>
+        :root {
+            color: #0b0b0f;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+        }
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            padding: 16px;
+            background: #f6f8fb;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        .products-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: #e5e7eb;
+        }
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 8px;
+            color: #111;
+        }
+        .product-price {
+            font-size: 1rem;
+            color: #059669;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .product-stock {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        .product-description {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #111bf5;
+            color: white;
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .cart-summary {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        .cart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 8px;
+        }
+        .cart-total {
+            font-size: 0.95rem;
+            color: #059669;
+            margin-bottom: 12px;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+        .no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e5e7eb;
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <div class="loading">Loading products...</div>
+    </div>
+
+    <script type="module">
+        const rootEl = document.getElementById("root");
+        
+        let products = [];
+        let cart = null;
+
+        // Extract products from various data shapes
+        const extractProducts = (source) => {
+            if (!source) return [];
+            if (Array.isArray(source.products)) return source.products;
+            if (source.structuredContent?.products) return source.structuredContent.products;
+            return [];
+        };
+
+        // Render the product grid
+        const render = () => {
+            if (products.length === 0) {
+                rootEl.innerHTML = '<div class="loading">No products found</div>';
+                return;
+            }
+
+            let html = '<div class="products-grid">';
+            
+            products.forEach((product, index) => {
+                const variant = product.variants?.[0];
+                const price = variant?.price;
+                const inStock = variant?.availableForSale !== false;
+                const imageUrl = product.featuredImage?.url;
+                
+                html += `
+                    <div class="product-card" data-product-index="${index}">
+                        ${imageUrl 
+                            ? `<img class="product-image" src="${imageUrl}" alt="${product.title}" />`
+                            : `<div class="product-image no-image">No image</div>`
+                        }
+                        <h3 class="product-title">${product.title}</h3>
+                        <div class="product-price">
+                            ${price ? `${price.amount} ${price.currencyCode}` : 'Price unavailable'}
+                        </div>
+                        <div class="product-stock">
+                            ${inStock ? '✓ In stock' : '✗ Out of stock'}
+                        </div>
+                        ${product.description 
+                            ? `<p class="product-description">${product.description.slice(0, 100)}${product.description.length > 100 ? '...' : ''}</p>`
+                            : ''
+                        }
+                        <div class="product-actions">
+                            <button class="btn btn-primary add-to-cart" 
+                                    data-variant-id="${variant?.id || ''}"
+                                    ${!inStock ? 'disabled' : ''}>
+                                Add to cart
+                            </button>
+                            <button class="btn btn-secondary view-more" 
+                                    data-product-title="${product.title}">
+                                View more
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+
+            // Cart summary
+            if (cart) {
+                const total = cart.estimatedCost?.totalAmount;
+                html += `
+                    <div class="cart-summary">
+                        <h4 class="cart-title">🛒 Cart</h4>
+                        <div class="cart-total">
+                            Total: ${total?.amount || '0'} ${total?.currencyCode || 'USD'}
+                        </div>
+                        <button class="btn btn-primary checkout-btn">
+                            Checkout
+                        </button>
+                    </div>
+                `;
+            }
+
+            rootEl.innerHTML = html;
+            attachEventListeners();
+        };
+
+        // Attach click handlers
+        const attachEventListeners = () => {
+            // Add to cart buttons
+            rootEl.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const variantId = e.target.dataset.variantId;
+                    if (!variantId) return;
+                    
+                    e.target.disabled = true;
+                    e.target.textContent = 'Adding...';
+                    
+                    try {
+                        const toolName = cart ? 'add_to_cart' : 'create_cart';
+                        const params = cart 
+                            ? { cart_id: cart.cart_id, variant_id: variantId, quantity: 1 }
+                            : { variant_id: variantId, quantity: 1 };
+                        
+                        if (window.openai?.callTool) {
+                            const result = await window.openai.callTool(toolName, params);
+                            if (result) {
+                                cart = result.structuredContent || result;
+                                render();
+                            }
+                        }
+                    } catch (err) {
+                        console.error('[Widget] Add to cart error:', err);
+                    }
+                    
+                    e.target.disabled = false;
+                    e.target.textContent = 'Add to cart';
+                });
+            });
+
+            // View more buttons
+            rootEl.querySelectorAll('.view-more').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const title = e.target.dataset.productTitle;
+                    if (window.openai?.sendFollowUpMessage) {
+                        window.openai.sendFollowUpMessage({ prompt: `Show me details for ${title}` });
+                    }
+                });
+            });
+
+            // Checkout button
+            const checkoutBtn = rootEl.querySelector('.checkout-btn');
+            if (checkoutBtn) {
+                checkoutBtn.addEventListener('click', () => {
+                    if (cart?.checkout_url) {
+                        window.open(cart.checkout_url, '_blank');
+                    }
+                });
+            }
+        };
+
+        // Handle openai:set_globals event
+        const handleSetGlobals = (event) => {
+            try {
+                console.log('[Widget] Received openai:set_globals event');
+                const globals = event.detail?.globals;
+                const toolOutput = globals?.toolOutput;
+                const newProducts = extractProducts(toolOutput);
+                if (newProducts.length > 0) {
+                    products = newProducts;
+                    render();
+                }
+            } catch (err) {
+                console.error('[Widget] Error handling set_globals:', err);
+            }
+        };
+
+        window.addEventListener('openai:set_globals', handleSetGlobals, { passive: true });
+
+        // Initial load from window.openai.toolOutput
+        try {
+            const toolOutput = window.openai?.toolOutput;
+            console.log('[Widget] Initial toolOutput:', toolOutput);
+            products = extractProducts(toolOutput);
+            console.log('[Widget] Extracted products:', products.length);
+            render();
+        } catch (err) {
+            console.error('[Widget] Error on initial load:', err);
+            rootEl.innerHTML = '<div class="loading">Error loading products</div>';
+        }
+    </script>
+</body>
+</html>
