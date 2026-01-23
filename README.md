@@ -4,9 +4,9 @@ A Shopify-powered commerce assistant that operates within ChatGPT using the Mode
 
 ## Platform Exploration & Strategy
 
-I treated this project as an exploration of ChatGPT as an emerging commerce surface, not just an MCP integration. From OpenAI's recent Instant Checkout launch and public roadmap, it's clear that ChatGPT already operates a privileged, first-party commerce surface with Shopify and Etsy that third-party developers do not have access to.
+I treated this project as an exploration of ChatGPT as an emerging commerce surface, not just an MCP integration. From OpenAI's recent Instant Checkout launch and public roadmap, I believe that ChatGPT already operates a privileged, first-party commerce surface with Shopify and Etsy that third-party developers do not have access to.
 
-Rather than assuming feature parity, I deliberately tested the public limits: tool schemas, inline images, UI rendering, and response behavior. What I discovered is that while the MCP spec allows `image` content blocks, ChatGPT does not reliably render them for third-party tools. The same applies to action buttons and inline cards — they're reserved for first-party or privileged integrations.
+Rather than assuming feature parity, I deliberately tested the public limits: tool schemas, inline images, UI rendering, and response behavior. What I discovered in my limited testing is that while the MCP spec allows `image` content blocks, ChatGPT does not reliably render them for third-party tools. The same applies to action buttons and inline cards — they're reserved for first-party or privileged integrations.
 
 This explains why OpenAI's own Shopify flow can show product cards and Buy buttons, while external developers currently cannot. This is by design, not failure.
 
@@ -45,7 +45,7 @@ This approach handles imperfect data gracefully while maintaining user trust and
 
 ## MCP Tools
 
-The server exposes six core tools for commerce operations, all returning the strict `{"content": [...]}` format required by ChatGPT:
+The server exposes six core tools for commerce operations hosted on FastMCP Cloud, all returning the strict `{"content": [...]}` format required by ChatGPT:
 
 ### `get_product_catalog`
 Fetches products from Shopify for browsing. Returns inline content blocks with images and pricing data.
