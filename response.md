@@ -95,7 +95,7 @@ commerce capabilities tomorrow.
 
 7. Example Transcripts — Good vs Bad
 7.1 Product Discovery with Imperfect Data
-❌ Bad (System-Centric)
+Bad (System-Centric)
 
 User:
 “Show me pink snowboards.”
@@ -111,7 +111,7 @@ Leaks implementation details
 
 Shifts burden to the user
 
-✅ Good (Commerce-Native)
+Good (Commerce-Native)
 
 User:
 “Show me pink snowboards.”
@@ -136,22 +136,22 @@ Compare these side-by-side
 See more snowboard options
 
 7.2 Product Comparison
-❌ Bad (Passive)
+Bad (Passive)
 
 “These products differ in price and availability.”
 
-✅ Good (Decision-Oriented)
+Good (Decision-Oriented)
 
 “If you want value and versatility, the Complete Snowboard is the better choice.
 If you want a more premium feel, the Inventory Not Tracked Snowboard stands out.
 Want to add one to your cart or compare them in more detail?”
 
 7.3 Cart Interaction
-❌ Bad
+Bad
 
 “Product added.”
 
-✅ Good
+Good
 
 “I’ve added The Complete Snowboard to your cart.
 Would you like to keep shopping, compare options, or review your cart?”
