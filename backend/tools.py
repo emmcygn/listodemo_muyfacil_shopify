@@ -79,10 +79,11 @@ def get_product_catalog(first: int = 3) -> dict:
             price = variant["price"]["amount"]
             currency = variant["price"]["currencyCode"]
             available = "In stock" if variant["availableForSale"] else "Out of stock"
+            variant_id = variant["id"]
             
             content.append({
                 "type": "text",
-                "text": f"**{product.get('title', 'Unknown Product')}**\n\nPrice: {price} {currency}\nAvailability: {available}\n\nActions:\n- Add this product to my cart\n- View more details"
+                "text": f"**{product.get('title', 'Unknown Product')}**\n\nPrice: {price} {currency}\nAvailability: {available}\nVariant ID: {variant_id}\n\nActions:\n- Add this product to my cart\n- View more details"
             })
     
     return {
@@ -326,10 +327,11 @@ def find_closest_product_matches(query: str, first: int = 3) -> dict:
             price = variant["price"]["amount"]
             currency = variant["price"]["currencyCode"]
             available = "In stock" if variant["availableForSale"] else "Out of stock"
+            variant_id = variant["id"]
             
             content.append({
                 "type": "text",
-                "text": f"**{product.get('title', 'Unknown Product')}**\n\nPrice: {price} {currency}\nAvailability: {available}\n\nActions:\n- Add this product to my cart\n- View more details"
+                "text": f"**{product.get('title', 'Unknown Product')}**\n\nPrice: {price} {currency}\nAvailability: {available}\nVariant ID: {variant_id}\n\nActions:\n- Add this product to my cart\n- View more details"
             })
     
     return {
