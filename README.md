@@ -1,4 +1,4 @@
-# Listo AI Commerce MCP Server
+# AI Commerce MCP Server
 
 A Shopify-powered commerce assistant that operates within ChatGPT using the Model Context Protocol (MCP). This implementation explores the current boundaries of ChatGPT's commerce capabilities while building production-ready agent logic for future platform expansion.
 
